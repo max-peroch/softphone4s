@@ -22,7 +22,7 @@ object Dependencies {
 
   // XML, for the bodies of presence (PIDF). Reads in Scala, never fetches an
   // external entity or DTD.
-  val fs2DataXml = "org.gnieh" %% "fs2-data-xml" % "1.14.1"
+  val fs2DataXml = "org.gnieh" %% "fs2-data-xml" % "1.15.0"
 
   // DNS (SRV and NAPTR records, with their TTLs)
   val dnsjava = "dnsjava" % "dnsjava" % dnsjavaVersion
