@@ -279,11 +279,18 @@ class RtpSenderSuite extends CatsEffectSuite {
       } yield {
         val a = first.getOrElse(fail("no sender info"))
         val b = later.getOrElse(fail("no sender info"))
-        // At least 250 ms at 8 kHz, which is 2 000 ticks, and no more than the
-        // time that passed (8 ticks a millisecond) with a frame's worth to spare.
+        // About 250 ms at 8 kHz, which is 2 000 ticks, and no more than the time
+        // that passed (8 ticks a millisecond) with a frame's worth to spare. A
+        // sleep can end early as well as late: a Node timer has a resolution of
+        // a millisecond and was seen to end 0.5 ms early (in 9 of 400 sleeps),
+        // so the least allows 2 ms (16 ticks).
         val moved = b.rtpTimestamp - a.rtpTimestamp
+        val least = 2000 - 16
         val most  = took.toMillis * 8 + 160
-        assert(moved >= 2000 && moved <= most, s"$moved of at most $most")
+        assert(
+          moved >= least && moved <= most,
+          s"$moved of at least $least and at most $most"
+        )
         assert(b.ntp > a.ntp)
         // The last frame was the second, at 160, and time may only add to it.
         assert(a.rtpTimestamp >= 160, a.rtpTimestamp)

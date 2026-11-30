@@ -25,3 +25,6 @@ jobs:
           # the GitHub no-reply address, which is public.
           author-name: max-peroch
           author-email: 7041978+max-peroch@users.noreply.github.com
+          # A pull request that fixes a known vulnerability lists the advisories
+          # (from OSV.dev) and, with labels on, gets the `security-fix` label.
+          other-args: '--enable-vulnerability-check'
