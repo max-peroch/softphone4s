@@ -1,5 +1,13 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
 ### IntelliJ IDEA ###
 .idea/
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
 *.iws
 *.iml
 *.ipr
@@ -7,29 +15,60 @@ out/
 !**/src/main/**/out/
 !**/src/test/**/out/
 
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
 ### VS Code ###
 .vscode/
 
 ### Mac OS ###
 .DS_Store
 
+### Scala ###
+.bsp/
+### Local ###
+.claude/settings.local.json
+.claude/worktrees/
+.metals/
+.bloop/
+project/target/
+project/project/
+
+### Node (the Scala.js tests: npm install --ignore-scripts) ###
+node_modules/
+
 ### SBT ###
 # Simple Build Tool
 # http://www.scala-sbt.org/release/docs/Getting-Started/Directories.html#configuring-version-control
-
-dist/*
-target/
-lib_managed/
-src_managed/
-project/boot/
-project/plugins/project/
-.history
-.cache
-.lib/
-.bsp/
-
-### Scala ###
 *.class
 *.log
-# Local path to libopus for the Opus tests
+.cache
+.history
+.lib/
+dist/*
+lib_managed/
+project/boot/
+project/plugins/project/
+src_managed/
+
+### Local path to libopus for the Opus tests ###
 softphone4s-opus/.opus-library
