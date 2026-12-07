@@ -63,6 +63,24 @@ other end (so that a connection serves only the host it was opened for). Node
 gives no TTL for an SRV or NAPTR record, and `DnsRecords` has none to give. A
 browser cannot open UDP or TCP, so it is not a target.
 
+`softphone4s-native` is a trial of Scala Native, not a platform yet: it compiles
+all of `softphone4s/shared`, with the platform objects in `softphone4s-native`.
+It is not published and not in the root. Build it with
+`sbt softphone4sNative/test`; it needs the s2n-tls C library to link, because
+fs2-io makes TLS with it and any program that reaches `TlsTransport` links it
+(`brew install s2n`; CI installs it). What each object does there:
+
+| Object | On Native |
+|---|---|
+| `runtime.Crypto` | AES, MD5, SHA-1, SHA-256 and HMAC-SHA1 in Scala, random bytes from `/dev/urandom`: plain software, not hardened against cache timing |
+| `LocalRoute` | `socket`, `connect` and `getsockname` of POSIX |
+| `dns.PlatformDns` | addresses through the system resolver; SRV and NAPTR fail with `HostResolutionFailed`, as no client for them is written |
+| `transport.TlsPlatform` | s2n-tls through fs2-io; a client only: key stores (PKCS12, JKS) and trust stores are refused because s2n reads PEM, so there is no client certificate and no TLS listener, and the names in the peer certificate are not read |
+
+The tests of the shared tree run there except the TLS ones, which use key
+stores. They were run on Native without the transports and TLS (858 tests); the
+run with sockets and TLS is done by CI, not yet seen.
+
 ## Design principles
 
 ### Purely functional

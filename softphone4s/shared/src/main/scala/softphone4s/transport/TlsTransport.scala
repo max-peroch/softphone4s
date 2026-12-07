@@ -25,9 +25,7 @@ object TlsTransport {
       logger: StructuredLogger[F]
   ): Resource[F, Transport[F]] =
     for {
-      context <- Resource.eval(
-        TlsPlatform.context[F](config, config.clientCertificate)
-      )
+      context  <- TlsPlatform.context[F](config, config.clientCertificate)
       listener <- listenOn.traverse(port =>
         listening(bindAddress, port, config, logger)
       )
@@ -68,7 +66,7 @@ object TlsTransport {
           )
         )
       )
-      context  <- Resource.eval(TlsPlatform.context[F](config, Some(identity)))
+      context  <- TlsPlatform.context[F](config, Some(identity))
       listener <- StreamListener
         .bind[F](SocketAddress(bindAddress, port), logger)(socket =>
           context

@@ -64,6 +64,44 @@ jobs:
         continue-on-error: true
         run: sbt "softphone4sJVM/mimaReportBinaryIssues;softphone4sOtel4s/mimaReportBinaryIssues"
 
+  native:
+    # Scala Native, which is not published yet (see ARCHITECTURE.md). fs2-io
+    # makes TLS with s2n-tls, a C library that is linked into every program
+    # that reaches `TlsTransport`, so it is installed first, as fs2 does in its
+    # own build (Homebrew on the runner). The linker and the test program look
+    # for it in the Homebrew prefix. Its tests bind fixed ports, so this job
+    # runs the one project and nothing else.
+    name: Scala Native (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout current branch (full)
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '25'
+          cache: sbt
+
+      - name: Setup sbt
+        uses: sbt/setup-sbt@v1
+
+      - name: Install s2n-tls and OpenSSL
+        run: |
+          /home/linuxbrew/.linuxbrew/bin/brew install openssl s2n
+          prefix="$(/home/linuxbrew/.linuxbrew/bin/brew --prefix)"
+          echo "LIBRARY_PATH=$prefix/lib" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$prefix/lib" >> "$GITHUB_ENV"
+
+      - name: Check formatting
+        run: sbt "softphone4sNative/scalafmtCheckAll"
+
+      - name: Test the pure packages and the transports
+        run: sbt softphone4sNative/test
+
   publish:
     name: Publish Artifacts
     needs: [linux]
