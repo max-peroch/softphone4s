@@ -1,0 +1,18 @@
+version: 2
+
+# Scala Steward updates the Scala dependencies but not the actions used by
+# the workflows, so Dependabot does those, on the same day as Scala Steward.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '05:00'
+      timezone: Etc/UTC
+    # One pull request for all the actions.
+    groups:
+      github-actions:
+        patterns: ['*']
+    commit-message:
+      prefix: Update
