@@ -152,8 +152,9 @@ against the source; they are not listed here one by one.
 
 ## Dependencies
 
-The library is compiled for Java 17 and later. It uses `dnsjava` for DNS and
-`fs2-data-xml` for presence documents. `softphone4s-otel4s` is built against
+The library is compiled for Java 22 and later (it was Java 17): run it on a
+JDK of 22 or later, 25.0.5 or later for the fix for CVE-2026-91403. It uses
+`dnsjava` for DNS and `fs2-data-xml` for presence documents. `softphone4s-otel4s` is built against
 OpenTelemetry Java 1.64.0, which is what otel4s 1.1.0 needs: a newer
 `opentelemetry-api` (1.67.0 for one) removes a class it uses, so do not pin it
 above that.

@@ -9,16 +9,17 @@ on:
 
 jobs:
   linux:
-    # The library runs on Java 17 and later (it is compiled with -release 17),
-    # so it is tested on 17. Everything else, the Opus module included, needs
-    # the Foreign Function & Memory API of Java 22 and later, and is built and
-    # tested on 25. Zulu, for a release that has the fix for CVE-2026-91403.
+    # The library runs on Java 22 and later (it is compiled with -release 22,
+    # and the Opus module needs the Foreign Function & Memory API of 22), so it
+    # is tested on 22, the oldest, and on 25, the newest long-term release, which
+    # also does the checks that need one JDK. Zulu, for a release that has the fix
+    # for CVE-2026-91403.
     name: Linux (Java ${{ matrix.java }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        java: ['17', '25']
+        java: ['22', '25']
     steps:
       - name: Checkout current branch (full)
         uses: actions/checkout@v7
@@ -43,14 +44,9 @@ jobs:
         if: matrix.java == '25'
         run: sbt softphone4sInterop/Test/compile
 
-      - name: Test the library
-        if: matrix.java == '17'
-        run: sbt "softphone4sJVM/testFull;softphone4sJS/testFull;softphone4sPureconfig/testFull;softphone4sOtel4s/testFull"
-
       # One project after the other: `sbt testFull` on the root tests the JVM and
       # Scala.js at once, and their suites bind the same fixed ports.
       - name: Test everything
-        if: matrix.java == '25'
         run: sbt "softphone4sJVM/testFull;softphone4sJS/testFull;softphone4sPureconfig/testFull;softphone4sOtel4s/testFull;softphone4sOpus/testFull"
 
       - name: Generate documentation
