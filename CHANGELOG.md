@@ -27,6 +27,10 @@ what to change when it does.
 
 ### Changed
 
+- **Breaking.** `softphone4s`, `softphone4s-pureconfig` and `softphone4s-otel4s`
+  are compiled with `-release 22`, not 17, so they need Java 22 or later (see
+  [MIGRATION.md](MIGRATION.md)). CI tests on 22 and 25, and runs the Opus tests
+  on both.
 - **Breaking.** `softphone4s` no longer depends on pureconfig, and its types no
   longer carry a `ConfigReader`. To read a configuration file, add
   `softphone4s-pureconfig` and `import softphone4s.config.PureConfigReaders.given`

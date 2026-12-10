@@ -54,7 +54,7 @@ lazy val softphone4s = crossProject(JVMPlatform, JSPlatform)
   )
   .jvmSettings(
     againstLastRelease,
-    scalacOptions ++= Seq("-release", "17"),
+    scalacOptions ++= Seq("-release", "22"),
     libraryDependencies += dnsjava
   )
   .jsSettings(
@@ -70,7 +70,7 @@ lazy val softphone4sPureconfig = project
   .dependsOn(softphone4s.jvm % "compile->compile;test->test")
   .settings(
     name := "softphone4s-pureconfig",
-    scalacOptions ++= Seq("-release", "17"),
+    scalacOptions ++= Seq("-release", "22"),
     libraryDependencies ++= Seq(
       pureconfigCore,
       pureconfigGeneric,
@@ -85,7 +85,7 @@ lazy val softphone4sOtel4s = project
   .settings(
     againstLastRelease,
     name := "softphone4s-otel4s",
-    scalacOptions ++= Seq("-release", "17"),
+    scalacOptions ++= Seq("-release", "22"),
     libraryDependencies ++= Seq(
       otel4sCoreTrace,
       otel4sCoreMetrics,

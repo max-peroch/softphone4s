@@ -42,11 +42,11 @@ See the [releases page](https://github.com/max-peroch/softphone4s/releases)
 for the latest published version, and [`build.sbt`](build.sbt) for the exact
 Scala, Cats Effect, and fs2 versions this release was built against.
 
-The library and the tracing module run on Java 17 and later (they are compiled
-with `-release 17` and tested on 17 and 25). The Opus module needs Java 22 or
-later, for the Foreign Function & Memory API, and the native access to be
-allowed (`--enable-native-access=ALL-UNNAMED`). Use a JDK that has the fix for
-CVE-2026-91403 (25.0.5, 21.0.13, 17.0.21 or later), or set `tls.trust-store`.
+The library and its modules run on Java 22 and later (they are compiled with
+`-release 22` and tested on 22 and 25). The Opus module needs the Foreign
+Function & Memory API of 22, and the native access to be allowed
+(`--enable-native-access=ALL-UNNAMED`). Use a JDK that has the fix for
+CVE-2026-91403 (25.0.5 or later), or set `tls.trust-store`.
 
 Coming from 0.1.0? [MIGRATION.md](MIGRATION.md) says what to change, and
 [CHANGELOG.md](CHANGELOG.md) what was added.
