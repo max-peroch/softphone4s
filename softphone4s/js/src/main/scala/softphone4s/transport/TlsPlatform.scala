@@ -1,6 +1,6 @@
 package softphone4s.transport
 
-import cats.effect.Async
+import cats.effect.{Async, Resource}
 import cats.syntax.all.*
 import com.comcast.ip4s.{Host, Hostname, IDN, IpAddress}
 import fs2.Chunk
@@ -33,30 +33,34 @@ private[transport] object TlsPlatform {
   def context[F[_]: Async: Network](
       config: TlsConfig,
       identity: Option[KeyStoreConfig]
-  ): F[TLSContext[F]] =
-    (for {
-      _   <- Async[F].fromEither(supported(config, identity))
-      pfx <- identity.traverse(store =>
-        Files
-          .forAsync[F]
-          .readAll(store.path)
-          .compile
-          .to(Chunk)
-          .map(bytes => Pfx(Left(bytes), Some(store.password.reveal)))
-      )
-    } yield Network[F].tlsContext.fromSecureContext(
-      SecureContext(
-        pfx = pfx.map(List(_)),
-        minVersion = Some(config.minVersion match {
-          case TlsVersion.Tls12 => SecureVersion.`TLSv1.2`
-          case TlsVersion.Tls13 => SecureVersion.`TLSv1.3`
-        })
-      )
-    )).adaptError {
-      case error: SoftphoneError.TlsConfigurationInvalid => error
-      case error                                         =>
-        SoftphoneError.TlsConfigurationInvalid(String.valueOf(error.getMessage))
-    }
+  ): Resource[F, TLSContext[F]] =
+    Resource.eval(
+      (for {
+        _   <- Async[F].fromEither(supported(config, identity))
+        pfx <- identity.traverse(store =>
+          Files
+            .forAsync[F]
+            .readAll(store.path)
+            .compile
+            .to(Chunk)
+            .map(bytes => Pfx(Left(bytes), Some(store.password.reveal)))
+        )
+      } yield Network[F].tlsContext.fromSecureContext(
+        SecureContext(
+          pfx = pfx.map(List(_)),
+          minVersion = Some(config.minVersion match {
+            case TlsVersion.Tls12 => SecureVersion.`TLSv1.2`
+            case TlsVersion.Tls13 => SecureVersion.`TLSv1.3`
+          })
+        )
+      )).adaptError {
+        case error: SoftphoneError.TlsConfigurationInvalid => error
+        case error                                         =>
+          SoftphoneError.TlsConfigurationInvalid(
+            String.valueOf(error.getMessage)
+          )
+      }
+    )
 
   private def supported(
       config: TlsConfig,
