@@ -1,6 +1,6 @@
 package softphone4s.transport
 
-import cats.effect.{Async, Sync}
+import cats.effect.{Async, Resource, Sync}
 import cats.syntax.all.*
 import com.comcast.ip4s.{Host, Hostname, IDN, IpAddress}
 import fs2.io.net.Network
@@ -34,13 +34,17 @@ private[transport] object TlsPlatform {
   def context[F[_]: Async: Network](
       config: TlsConfig,
       identity: Option[KeyStoreConfig]
-  ): F[TLSContext[F]] =
-    Sync[F]
-      .blocking(sslContext(config, identity))
-      .adaptError { case NonFatal(error) =>
-        SoftphoneError.TlsConfigurationInvalid(String.valueOf(error.getMessage))
-      }
-      .map(Network[F].tlsContext.fromSSLContext)
+  ): Resource[F, TLSContext[F]] =
+    Resource.eval(
+      Sync[F]
+        .blocking(sslContext(config, identity))
+        .adaptError { case NonFatal(error) =>
+          SoftphoneError.TlsConfigurationInvalid(
+            String.valueOf(error.getMessage)
+          )
+        }
+        .map(Network[F].tlsContext.fromSSLContext)
+    )
 
   /** The parameters of a connection we open to the host a message is for. */
   def clientParameters(

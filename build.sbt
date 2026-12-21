@@ -64,6 +64,65 @@ lazy val softphone4s = crossProject(JVMPlatform, JSPlatform)
     scalaJSLinkerConfig ~= (_.withModuleKind(ModuleKind.CommonJSModule))
   )
 
+// The sources of the shared tree that softphone4s-native compiles: the files of
+// `packages` (the first directory under `root`) and the `files` named, and the
+// sources that are not under `root` at all.
+def nativeSources(
+    all: Seq[File],
+    root: File,
+    packages: Set[String],
+    files: Set[String],
+    except: Set[String] = Set.empty
+): Seq[File] = {
+  val base = root.getCanonicalFile.toPath
+  all.filter { file =>
+    val path = file.getCanonicalFile.toPath
+    !path.startsWith(base) || {
+      val relative = base.relativize(path)
+      !except.contains(relative.toString) && (
+        packages.contains(relative.getName(0).toString) ||
+          files.contains(relative.toString)
+      )
+    }
+  }
+}
+
+// The library on Scala Native, as a trial. The sources are the shared ones of
+// `softphone4s`; what needs the platform (crypto, the route, DNS, TLS) is in
+// softphone4s-native. It is not published and not in the root, and it needs the
+// s2n-tls library to link (see ARCHITECTURE.md and the `native` job of CI).
+lazy val softphone4sNative = project
+  .in(file("softphone4s-native"))
+  .enablePlugins(ScalaNativePlugin)
+  .settings(
+    name           := "softphone4s-native",
+    publish / skip := true,
+    Compile / unmanagedSourceDirectories +=
+      baseDirectory.value / ".." / "softphone4s" / "shared" / "src" / "main" / "scala",
+    Test / unmanagedSourceDirectories +=
+      baseDirectory.value / ".." / "softphone4s" / "shared" / "src" / "test" / "scala",
+    // All of the shared sources: what needs the platform is in softphone4s-native.
+    // All of the shared tests that the platform can run: none of the TLS ones.
+    Test / unmanagedSources := (Test / unmanagedSources).value.filterNot {
+      file =>
+        val name = file.getName
+        name.startsWith("Tls")
+    },
+    libraryDependencies ++= Seq(
+      sound4s,
+      catsEffect,
+      fs2Core,
+      fs2Io,
+      log4catsCore,
+      log4catsTesting,
+      fs2DataXml,
+      munit,
+      munitCatsEffect,
+      munitScalaCheck,
+      catsEffectTestkit
+    )
+  )
+
 // Reads the settings of the library with pureconfig, which is for the JVM only.
 lazy val softphone4sPureconfig = project
   .in(file("softphone4s-pureconfig"))
