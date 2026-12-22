@@ -242,7 +242,7 @@ class RegistrationSuite extends CatsEffectSuite {
     TestControl.executeEmbed(
       agent().use { (reg, peer) =>
         for {
-          seen <- cats.effect.Ref.of[IO, Vector[RegistrationState]](
+          seen <- SignallingRef.of[IO, Vector[RegistrationState]](
             Vector.empty
           )
           watch <- reg.state.discrete
@@ -250,6 +250,9 @@ class RegistrationSuite extends CatsEffectSuite {
             .compile
             .drain
             .start
+          // The watcher is a fiber: until it has seen the first state, a step
+          // could happen before it subscribes, and it would miss it.
+          _      <- seen.discrete.filter(_.nonEmpty).take(1).compile.drain
           first  <- nextRegister(peer)
           _      <- answer(peer, first, 500, "Server Error")
           retry  <- nextRegister(peer)
